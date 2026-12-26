@@ -42,6 +42,7 @@ Sodium yellow is the light of street lamps and of the sodium lamp in an optics l
 - `components/Journey.tsx` connects the scroll position with the picture, `cosmos.ts` draws space, `journeyScene.ts` and `journeyMap.ts` draw the earth, the city, and the campus.
 - Only two names are on the map: Ankara and Institute of Applied Mathematics.
 - Distances are real. Galaxies are drawn three times too big, or nobody would see them.
+- It ends in the middle window of the top floor. The inside is not drawn: the light of the window fills the screen (`#ffc21a`), and the latest talk stands on this light. No distances are written on the picture.
 - The text is complete without WebGL. With reduced motion every stop is one still picture.
 - The map data is made by `scripts/build-map.py` from Natural Earth (public domain) and OpenStreetMap (ODbL). The credit in the footer has to stay.
 

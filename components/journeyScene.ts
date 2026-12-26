@@ -1,4 +1,4 @@
-// The picture of the journey: one camera that comes down from 24,000 km to a lit window, without a cut.
+// The picture of the journey: one camera that comes down from 24,000 km to a lit window, without a cut, and ends in its light.
 import { DOT, EARTH, LAT, type Metu, type World, metu, onEarth, world } from "./journeyMap";
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -9,7 +9,7 @@ export type Label = { text: string; at: [number, number, number]; from: number; 
 const SKY_V = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 const SKY = `#version 300 es
-precision highp float;uniform vec2 uRes,uShift;uniform vec3 uEye,uX,uY,uZ;uniform mat3 uSpin,uGeo;uniform float uF,uGlobe,uOn,uLand,uTime,uWarm;uniform vec4 uSlide;uniform sampler2D uMap;out vec4 o;
+precision highp float;uniform vec2 uRes,uShift;uniform vec3 uEye,uX,uY,uZ;uniform mat3 uSpin,uGeo;uniform float uF,uGlobe,uOn,uLand,uTime;uniform sampler2D uMap;out vec4 o;
 float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 void main(){vec2 p=(gl_FragCoord.xy-.5*uRes)/uRes.y-uShift;vec3 d=normalize(uX*p.x+uY*p.y-uZ*uF);vec3 c=vec3(.0014,.0018,.003);
  if(uGlobe>.001){vec3 e=uEye+vec3(0,0,1.);float b=dot(e,d),q=dot(e,e)-b*b,h=b*b-dot(e,e)+1.;vec3 g=vec3(0);vec3 sun=normalize(vec3(-.72,.62,-.52));
@@ -20,7 +20,6 @@ void main(){vec2 p=(gl_FragCoord.xy-.5*uRes)/uRes.y-uShift;vec3 d=normalize(uX*p
    float day=smoothstep(-.12,.5,dot(n,sun));g=mix(vec3(.0035,.007,.014),vec3(.019,.022,.026),land)*(.5+.5*mu);g+=mix(vec3(.02,.06,.13),vec3(.12,.13,.1),land)*day*.9;
    float rim=pow(1.-mu,3.2);g+=vec3(.12,.32,.7)*rim*(.06+1.1*clamp(dot(n,sun)+.45,0.,1.));}
   c=mix(c,g,uGlobe);}
- c+=vec3(1.,.72,.22)*uWarm*.16/(1.+7.*length(max(abs((gl_FragCoord.xy-.5*uRes)/uRes.y-.5*(uSlide.xy+uSlide.zw))-.5*abs(uSlide.zw-uSlide.xy),0.)));
  c*=uOn;c=pow(c*1.6,vec3(1./2.2));c+=(hash(vec3(gl_FragCoord.xy,uTime))-.5)/170.;o=vec4(c,1);}`;
 const HEAD = `#version 300 es
 precision highp float;uniform vec2 uRes,uShift;uniform vec3 uEye,uX,uY,uZ;uniform mat3 uSpin;uniform float uF,uUnit,uRound,uNear,uFar;
@@ -49,6 +48,16 @@ void main(){float home=vI<.5?1.:0.;vec3 moon=normalize(vec3(-.5,-.55,.66));float
  else if(home>.5)c+=mix(vec3(.55,.36,.05),vec3(.012,.0085,.003),smoothstep(2200.,500.,vP.z));
  c*=exp(-vP.z/uFog);c=pow(c*1.6,vec3(1./2.2));o=vec4(c*uAlpha,1);}`;
 
+/** The middle window of the top floor: its centre in metres from the institute, and the direction in which it looks. */
+const WINDOW = { at: [-5.7, -10.05, 8.89], turn: 4.09 };
+/** Its light. It is all that one sees of the inside: when the eye is in the window, the picture is one colour, and the journey is over. */
+const GLOW = `#version 300 es
+precision highp float;uniform vec2 uRes,uShift;uniform vec3 uEye,uX,uY,uZ;uniform float uF,uAlpha,uIn;out vec4 o;
+const vec3 C=vec3(-5.7,-10.05,8.89),A=vec3(.99745,.07133,0.),N=vec3(-.07133,.99745,0.);
+void main(){vec2 p=(gl_FragCoord.xy-.5*uRes)/uRes.y-uShift;vec3 e=uEye-C,d=uX*p.x+uY*p.y-uZ*uF,c=mix(vec3(1.,.93,.6),vec3(1.,.7608,.102),uIn);float z=dot(e,N),w=dot(d,N),a=1.;
+ if(z<0.){if(w<=0.)discard;vec3 h=e-d*z/w;vec2 q=abs(vec2(dot(h,A),h.z))-vec2(.78,.91);float k=length(max(q,0.))+min(max(q.x,q.y),0.),f=fwidth(k);a=smoothstep(f,-f,k);a=max(a,.55*uIn*exp(-max(k,0.)*2.2));}
+ o=vec4(c,a*uAlpha);}`;
+
 /** Sodium light: the yellow of street lamps, a single colour near 589 nanometres. */
 const SODIUM = [1, 0.66, 0.08], PALE = [1, 0.86, 0.55], PINE = [0.12, 0.36, 0.25], LEAF = [0.34, 0.5, 0.26];
 
@@ -57,7 +66,7 @@ export function scene(gl: WebGL2RenderingContext) {
     const pr = gl.createProgram()!; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const) { const sh = gl.createShader(t)!; gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) console.warn(gl.getShaderInfoLog(sh)); gl.attachShader(pr, sh); }
     gl.linkProgram(pr); const at = new Map<string, WebGLUniformLocation | null>(); return { pr, u: (n: string) => { if (!at.has(n)) at.set(n, gl.getUniformLocation(pr, n)); return at.get(n)!; }, ok: gl.getProgramParameter(pr, gl.LINK_STATUS) as boolean };
   };
-  const sky = program(SKY_V, SKY), dot = program(DOT_V, DOT_F), line = program(LINE_V, LINE_F), wall = program(WALL_V, WALL_F); if (![sky, dot, line, wall].every((p) => p.ok)) return null;
+  const sky = program(SKY_V, SKY), dot = program(DOT_V, DOT_F), line = program(LINE_V, LINE_F), wall = program(WALL_V, WALL_F), glow = program(SKY_V, GLOW); if (![sky, dot, line, wall, glow].every((p) => p.ok)) return null;
   type Mesh = { vao: WebGLVertexArrayObject; n: number }; const mesh = (d: Float32Array, sizes: number[]): Mesh => { const vao = gl.createVertexArray()!, all = sizes.reduce((a, b) => a + b, 0); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); let o = 0; sizes.forEach((s, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, gl.FLOAT, false, all * 4, o * 4); o += s; }); return { vao, n: d.length / all }; };
   const none = gl.createVertexArray(), map = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, map); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   let far: Record<"coast" | "border" | "lights", Mesh> | null = null, near: Record<"streets" | "lamps" | "ways" | "near" | "trees" | "edge" | "shore" | "walls", Mesh> | null = null, farAt = 0, nearAt = 0;
@@ -68,17 +77,17 @@ export function scene(gl: WebGL2RenderingContext) {
     world(w: World) { const d = world(w); far = { coast: mesh(d.coast, [3, 1]), border: mesh(d.border, [3, 1]), lights: mesh(d.lights, [3, 3]) }; gl.bindTexture(gl.TEXTURE_2D, map); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, d.land); },
     metu(m: Metu) { const d = metu(m), L = [3, 1], D = [3, DOT - 3]; near = { streets: mesh(d.streets, L), lamps: mesh(d.lamps, D), ways: mesh(d.ways, L), near: mesh(d.near, D), trees: mesh(d.trees, D), edge: mesh(d.edge, L), shore: mesh(d.shore, L), walls: mesh(d.walls, [3, 3, 3]) }; },
     /** z: the chapter, as a number that changes smoothly. Gives back a function from a place to the screen, and the height of the eye. */
-    draw(z: number, t: number, W: number, H: number, on: number, slide: [number, number, number, number], still: boolean, far10 = 0, after?: (shift: [number, number], F: number) => void) {
+    draw(z: number, t: number, W: number, H: number, on: number, still: boolean, far10 = 0, after?: (shift: [number, number], F: number) => void) {
       const wide = W / H, slim = wide < 0.9, F = 1.55, key = (v: number[]) => { const i = Math.min(v.length - 2, Math.floor(z)), f = z - i; return mix(v[i], v[i + 1], f); }, fit = slim ? 1.5 : 1;
-      const dist = Math.exp(key([Math.log(slim ? 3.1e7 : 2.55e7), Math.log(2.4e6 * (slim ? 1.75 : 1)), Math.log(30000 * fit), Math.log(3000 * fit), Math.log(118 * fit), Math.log(64)]) + far10 * Math.LN10), pitch = key([90, 88, 72, 48, 21, 15]) * (Math.PI / 180), turn = (key([0, 0, -8, -26, -24, -14]) + (still ? 0 : Math.sin(t * 0.09) * 5 * seg(z, 3.2, 4))) * (Math.PI / 180);
+      const dist = Math.exp(key([Math.log(slim ? 3.1e7 : 2.55e7), Math.log(2.4e6 * (slim ? 1.75 : 1)), Math.log(30000 * fit), Math.log(3000 * fit), Math.log(118 * fit), Math.log(1.5)]) + far10 * Math.LN10), pitch = key([90, 88, 72, 48, 21, 1.5]) * (Math.PI / 180), turn = (key([0, 0, -8, -26, -24, WINDOW.turn]) + (still ? 0 : Math.sin(t * 0.09) * mix(5 * seg(z, 3.2, 4), 1.6, seg(z, 4, 4.5)))) * (Math.PI / 180);
       const sx = slim ? key([0.02, 0, 0, 0, 0, 0]) : key([0.33, 0.06, 0.26, 0.24, 0.36, 0]) * Math.min(1, wide / 1.6), sy = slim ? key([0.2, 0.17, 0.17, 0.17, 0.12, 0]) : key([-0.03, 0.06, 0.04, 0.03, 0, 0]);
       const spin = (still ? -0.5 : -0.62 + 0.34 * Math.sin(t * 0.045)) * (1 - seg(z, 0.05, 0.9)), c = Math.cos(spin), s = Math.sin(spin), [ay, az] = [cl, sl], C = 1 - c, R = new Float32Array([c, az * s, -ay * s, -az * s, c + ay * ay * C, ay * az * C, ay * s, ay * az * C, c + az * az * C]); // around the axis of the earth
-      const unit = dist > 60000 ? EARTH : dist, cp = Math.cos(pitch), sp = Math.sin(pitch), ct = Math.cos(turn), st = Math.sin(turn), aim = mix(0, 4.2, seg(z, 3.4, 4)), Z = [st * cp, -ct * cp, sp], X = [ct, st, 0], Y = [-st * sp, ct * sp, cp], eye = [(Z[0] * dist) / unit, (Z[1] * dist) / unit, (Z[2] * dist + aim) / unit];
+      const unit = dist > 60000 ? EARTH : dist, cp = Math.cos(pitch), sp = Math.sin(pitch), ct = Math.cos(turn), st = Math.sin(turn), go = seg(z, 4, 4.5), deep = 2.2 * seg(z, 4.6, 5), wt = (WINDOW.turn * Math.PI) / 180, aim = [(WINDOW.at[0] - Math.sin(wt) * deep) * go, (WINDOW.at[1] + Math.cos(wt) * deep) * go, mix(mix(0, 4.2, seg(z, 3.4, 4)), WINDOW.at[2] - 0.05, go)], Z = [st * cp, -ct * cp, sp], X = [ct, st, 0], Y = [-st * sp, ct * sp, cp], eye = Z.map((v, k) => (v * dist + aim[k]) / unit);
       const bind = (p: typeof sky, round = false) => { gl.useProgram(p.pr); const u = p.u; gl.uniform2f(u("uRes"), W, H); gl.uniform2f(u("uShift"), sx, sy); gl.uniform3fv(u("uEye"), round && unit !== EARTH ? eye.map((v) => (v * unit) / EARTH) : eye); gl.uniform3fv(u("uX"), X); gl.uniform3fv(u("uY"), Y); gl.uniform3fv(u("uZ"), Z); gl.uniform1f(u("uF"), F); gl.uniformMatrix3fv(u("uSpin"), false, R); const U = round ? EARTH : unit; gl.uniform1f(u("uUnit"), U); gl.uniform1f(u("uRound"), round ? 1 : 0); gl.uniform1f(u("uNear"), (dist * 0.03) / U); gl.uniform1f(u("uFar"), (dist * 60 + 2000) / U); return u; };
       if (far) farAt = still ? 1 : Math.min(1, farAt + 0.018); if (near) nearAt = still ? 1 : Math.min(1, nearAt + 0.018);
       const D = Math.log10(dist), px = H / 780; gl.viewport(0, 0, W, H); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
-      { const u = bind(sky, true); gl.uniformMatrix3fv(u("uGeo"), false, GEO); gl.uniform1f(u("uGlobe"), seg(D, 4.75, 5.4)); gl.uniform1f(u("uOn"), on * (1 - seg(D, 8.5, 9.2))); gl.uniform1f(u("uLand"), farAt); gl.uniform1f(u("uTime"), still ? 0 : t % 10); gl.uniform1f(u("uWarm"), seg(z, 4.3, 5)); gl.uniform4fv(u("uSlide"), slide); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      const dim = on * (1 - 0.6 * seg(z, 4.35, 5));
+      { const u = bind(sky, true); gl.uniformMatrix3fv(u("uGeo"), false, GEO); gl.uniform1f(u("uGlobe"), seg(D, 4.75, 5.4)); gl.uniform1f(u("uOn"), on * (1 - seg(D, 8.5, 9.2))); gl.uniform1f(u("uLand"), farAt); gl.uniform1f(u("uTime"), still ? 0 : t % 10); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      const dim = on;
       if (near && D < 4.3) { gl.enable(gl.DEPTH_TEST); const u = bind(wall); gl.uniform1f(u("uRise"), seg(D, 4.2, 3.7)); gl.uniform1f(u("uAlpha"), seg(D, 4.25, 3.75) * dim * nearAt); gl.uniform1f(u("uFog"), dist * 3.2 + 260); gl.uniform1f(u("uHome"), seg(z, 3, 3.9)); gl.bindVertexArray(near.walls.vao); gl.drawArrays(gl.TRIANGLES, 0, near.walls.n); gl.depthMask(false); }
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       const lines = (m: Mesh, a: number, col: number[], round = false, fog = 0) => { if (a < 0.004) return; const u = bind(line, round); gl.uniform1f(u("uAlpha"), a * dim); gl.uniform1f(u("uFog"), fog / unit); gl.uniform3fv(u("uA"), col); gl.bindVertexArray(m.vao); gl.drawArrays(gl.LINES, 0, m.n); };
@@ -91,6 +100,7 @@ export function scene(gl: WebGL2RenderingContext) {
         lines(near.ways, close * mix(0.5, 0.12, seg(D, 3.3, 2.3)), SODIUM, false, fog); dots(near.near, close * mix(1.7, 0.75, seg(D, 3.2, 2.2)), 1.5, 26, SODIUM, PALE, false, fog); dots(near.trees, seg(D, 4.6, 3.9) * nearAt * mix(0.8, 3.2, seg(D, 3.3, 2.2)), 1.25, 9, PINE, LEAF, false, fog);
       }
       after?.([sx, sy], F);
+      if (near && z > 4.02) { gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); const u = bind(glow); gl.uniform3fv(u("uEye"), eye.map((v) => v * unit)); gl.uniform1f(u("uAlpha"), seg(z, 4.02, 4.4) * nearAt * on); gl.uniform1f(u("uIn"), seg(z, 4.45, 4.9)); gl.bindVertexArray(none); gl.drawArrays(gl.TRIANGLES, 0, 3); }
       const height = dist * sp;
       const place = (a: [number, number, number]) => { const q = [a[0] / unit - eye[0], a[1] / unit - eye[1], a[2] / unit - eye[2]], w = -(q[0] * Z[0] + q[1] * Z[1] + q[2] * Z[2]), x = (q[0] * X[0] + q[1] * X[1]) * F, y = (q[0] * Y[0] + q[1] * Y[1] + q[2] * Y[2]) * F; return w > 0 ? ([x / w + sx + wide / 2, 0.5 - (y / w + sy)] as const) : null; }; // in heights of the picture, from the top left
       return { place, height };

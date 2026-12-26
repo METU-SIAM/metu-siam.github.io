@@ -38,7 +38,7 @@ export default function Home() {
               <h2 id="spotlight" className={journey.title}>Come in.</h2>
               <Link href="/seminars/">All seminars</Link>
             </div>
-            <div className={journey.slide} data-slide data-theme="light"><Spotlight events={all} buildTime={new Date().toISOString()} /></div>
+            <div className={journey.slide} data-theme="light"><Spotlight events={all} buildTime={new Date().toISOString()} /></div>
           </div>
         </section>
       </Journey>
