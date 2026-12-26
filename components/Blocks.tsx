@@ -1,8 +1,5 @@
 import Link from "next/link";
 import { calendarUrls, site, type Person } from "@/lib/content";
-import { Icon } from "./Icon";
-import { RiseLines, Rule } from "./Motion";
-import { Reveal } from "./Reveal";
 import styles from "./Blocks.module.css";
 
 export function CalendarLinks() {
@@ -10,10 +7,10 @@ export function CalendarLinks() {
   return (
     <>
       <a className="btn btn-ghost" href={c.view} target="_blank" rel="noopener noreferrer">
-        <Icon name="calendar" size={16} /> Calendar
+        Calendar
       </a>
       <a className="btn btn-ghost" href={c.subscribe} target="_blank" rel="noopener noreferrer">
-        Subscribe <Icon name="external" size={14} />
+        Subscribe
       </a>
     </>
   );
@@ -40,23 +37,17 @@ export function JoinSteps() {
   ];
   return (
     <ol className={styles.steps}>
-      {steps.map((s, i) => (
-        <Reveal as="li" key={s.title} index={i} className={styles.step}>
-          <Rule accent={i === 0} delay={i * 0.15} />
-          <span className={styles.stepNum} aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+      {steps.map((s) => (
+        <li key={s.title} className={styles.step}>
           <h3 className={styles.stepTitle}>{s.title}</h3>
           <p className={styles.stepBody}>{s.body}</p>
           <p className={styles.stepLinks}>
-            <a href={s.link.href} className="link-arrow">
-              {s.link.label} <Icon name="arrow" size={16} />
-            </a>
+            <a href={s.link.href}>{s.link.label}</a>
             {s.extra ? (
-              <Link href={s.extra.href} className="link-arrow">
-                {s.extra.label} <Icon name="arrow" size={16} />
-              </Link>
+              <Link href={s.extra.href}>{s.extra.label}</Link>
             ) : null}
           </p>
-        </Reveal>
+        </li>
       ))}
     </ol>
   );
@@ -66,8 +57,8 @@ export function JoinSteps() {
 export function PeopleGrid({ people }: { people: Person[] }) {
   return (
     <ul className={styles.people}>
-      {people.map((p, i) => (
-        <Reveal as="li" key={p.name} index={i} className={styles.person}>
+      {people.map((p) => (
+        <li key={p.name} className={styles.person}>
           <h3 className={styles.personName}>
             {p.url ? (
               <a href={p.url} rel="noopener noreferrer">
@@ -79,21 +70,20 @@ export function PeopleGrid({ people }: { people: Person[] }) {
           </h3>
           <p className={styles.personRole}>{p.role}</p>
           {p.affiliation ? <p className={styles.personAffil}>{p.affiliation}</p> : null}
-        </Reveal>
+        </li>
       ))}
     </ul>
   );
 }
 
-export function PageHead({ kicker, title, lede, children }: { kicker: string; title: string; lede?: React.ReactNode; children?: React.ReactNode }) {
+export function PageHead({ title, lede, children }: { title: string; lede?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <header className="container page-head">
-      <p className="kicker">{kicker}</p>
-      <h1 className="page-title">
-        <RiseLines lines={[title]} />
-      </h1>
-      {lede ? <p className="lede">{lede}</p> : null}
-      {children}
+    <header className="page-head">
+      <div className="container">
+        <h1 className="page-title">{title}</h1>
+        {lede ? <p className="lede">{lede}</p> : null}
+        {children}
+      </div>
     </header>
   );
 }

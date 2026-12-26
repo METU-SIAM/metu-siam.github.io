@@ -12,14 +12,13 @@ export default function JoinPage() {
   return (
     <>
       <PageHead
-        kicker="Membership"
         title="Join the chapter"
         lede="METU SIAM is open to students and faculty across mathematical sciences, statistics, computer science, engineering, economics, physics, and related fields. Chapter members who are students may take a free SIAM student membership."
       />
       <div className="container">
         <JoinSteps />
         <section className="section" aria-labelledby="ask">
-          <h2 id="ask" style={{ fontSize: "1.8rem" }}>Ask to join</h2>
+          <h2 id="ask" className="section-title">Ask to join</h2>
           <p className="lede" style={{ marginBottom: "1.5rem" }}>
             If you have already started the SIAM or campus paperwork, or you only want to be on the seminar list, send a
             short note.

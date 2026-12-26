@@ -17,6 +17,9 @@ export function Footer() {
             © {new Date().getFullYear()} {site.name}. A student chapter of the Society for Industrial and Applied
             Mathematics.
           </p>
+          <p className={styles.meta}>
+            Map: Natural Earth and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.
+          </p>
         </div>
         <div>
           <h2 className={styles.head}>Explore</h2>

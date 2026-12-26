@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/Blocks";
 import { EventListing } from "@/components/Events";
-import { Rule } from "@/components/Motion";
 import { Reveal } from "@/components/Reveal";
 import { pythonLectures, workshops } from "@/lib/content";
 import styles from "./workshops.module.css";
@@ -18,15 +17,12 @@ export default function WorkshopsPage() {
   return (
     <>
       <PageHead
-        kicker="Short courses"
         title="Workshops"
         lede="Hands-on sessions alongside the seminar series: programming, tools, and topics from the IAM programmes. Materials are linked from each listing when they are available."
       />
       <div className="container">
         <section id="python-lecture-series" className={styles.python} aria-labelledby="py-head">
-          <Rule accent className={styles.pyRule} />
           <div className={styles.pyHead}>
-            <p className="kicker">{py.status === "ongoing" ? "Ongoing series" : "Series"}</p>
             <h2 id="py-head">{py.title}</h2>
           </div>
           <div>
@@ -37,7 +33,7 @@ export default function WorkshopsPage() {
                 const d = day(s.date);
                 return (
                   <Reveal as="li" key={`${s.title}-${i}`} index={i} className={styles.session}>
-                    <span className={styles.sessionNum}>{d ?? `Session ${String(i + 1).padStart(2, "0")}`}</span>
+                    <span className={styles.sessionNum}>{d ?? `Session ${i + 1}`}</span>
                     <h3>{s.title}</h3>
                     {s.note ? <p>{s.note}</p> : null}
                     {s.materials ? <a href={s.materials}>Materials</a> : null}

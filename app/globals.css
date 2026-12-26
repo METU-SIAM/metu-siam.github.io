@@ -1,34 +1,22 @@
-/* Tokens. Palette: chapter navy, the logo's blue (#1667A8) and a gold accent;
-   see design-system/metu-siam/MASTER.md. Every text pair below is ≥ 4.5:1. */
-:root {
-  --bg: #f6f8fb;
+/* Black, white, and one colour: sodium yellow, the light of street lamps and of the lamp in every optics laboratory
+   (589 nm). It fills areas and marks links; it is never the colour of text on white. */
+:root,
+[data-theme="light"] {
+  --sodium: #ffc21a;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #eef2f8;
-  --ink: #0f172a;
-  --ink-muted: #475569;
-  --ink-faint: #5b6a7f;
-  --navy: #0f2a4a;
-  --navy-ink: #e8eef7;
-  --navy-muted: #a9bad1;
-  --blue: #1667a8;
-  --blue-soft: rgba(22, 103, 168, 0.1);
-  --gold: #965c06;
-  --gold-soft: rgba(150, 92, 6, 0.12);
-  --border: #d6dee9;
-  --border-strong: #b6c3d5;
-  --ring: #1667a8;
-  --shadow-sm: 0 1px 2px rgba(15, 42, 74, 0.06);
-  --shadow-md: 0 6px 20px -8px rgba(15, 42, 74, 0.25);
-  --radius: 14px;
-  --radius-sm: 8px;
+  --surface-2: #f1f1ee;
+  --ink: #141518;
+  --ink-muted: #46484e;
+  --ink-faint: #63656b;
+  --border: #d9d9d4;
+  --border-strong: #141518;
+  --ring: #141518;
   --page: min(1160px, calc(100% - 2.5rem));
-  --prose: 68ch;
+  --prose: 66ch;
   --header-h: 68px;
-  --font-heading: var(--font-outfit), "Outfit", system-ui, sans-serif;
-  --font-body: var(--font-rubik), "Rubik", system-ui, sans-serif;
-  /* talk titles: the one academic serif on the site */
-  --font-serif: var(--font-source-serif), "Source Serif 4", Georgia, serif;
-  /* motion tokens */
+  --font-heading: var(--font-gloock), "Gloock", "Bodoni 72", Didot, "Times New Roman", serif;
+  --font-body: var(--font-stix), "STIX Two Text", "Times New Roman", serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 160ms;
   --dur: 260ms;
@@ -36,24 +24,15 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0a1424;
-  --surface: #0f1d33;
-  --surface-2: #142641;
-  --ink: #e6edf7;
-  --ink-muted: #a8b6cb;
-  --ink-faint: #8596ae;
-  --navy: #081120;
-  --navy-ink: #e6edf7;
-  --navy-muted: #9fb0c8;
-  --blue: #6aaee6;
-  --blue-soft: rgba(106, 174, 230, 0.14);
-  --gold: #e2a944;
-  --gold-soft: rgba(226, 169, 68, 0.14);
-  --border: #213552;
-  --border-strong: #2f4a6e;
-  --ring: #6aaee6;
-  --shadow-sm: none;
-  --shadow-md: 0 8px 24px -10px rgba(0, 0, 0, 0.6);
+  --bg: #101114;
+  --surface: #101114;
+  --surface-2: #1d1f24;
+  --ink: #f1efe9;
+  --ink-muted: #bdbbb4;
+  --ink-faint: #97958f;
+  --border: #33353b;
+  --border-strong: #f1efe9;
+  --ring: #ffc21a;
   color-scheme: dark;
 }
 
@@ -73,8 +52,8 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 1.125rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
 }
@@ -84,9 +63,9 @@ h2,
 h3,
 h4 {
   font-family: var(--font-heading);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
   text-wrap: balance;
   margin: 0;
 }
@@ -96,19 +75,21 @@ p {
 }
 
 a {
-  color: var(--blue);
+  color: var(--ink);
+  text-decoration-color: var(--sodium);
+  text-decoration-thickness: 0.14em;
   text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
 }
 
 a:hover {
-  color: var(--ink);
+  background: var(--sodium);
+  color: #141518;
 }
 
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 img {
@@ -121,7 +102,8 @@ button {
 }
 
 ::selection {
-  background: var(--blue-soft);
+  background: var(--sodium);
+  color: #141518;
 }
 
 .container {
@@ -135,9 +117,8 @@ button {
   top: -3rem;
   z-index: 100;
   padding: 0.6rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--navy);
-  color: var(--navy-ink);
+  background: var(--sodium);
+  color: #141518;
   text-decoration: none;
 }
 
@@ -159,65 +140,26 @@ button {
 
 /* shared page furniture */
 
-.kicker {
-  font-family: var(--font-heading);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
 .page-head {
-  padding: 3.5rem 0 2rem;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 2.5rem;
 }
 
 .page-title {
-  margin-top: 0.5rem;
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
-  font-weight: 700;
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 400;
+  line-height: 0.95;
 }
 
 .lede {
   max-width: 62ch;
   margin-top: 1rem;
-  font-size: 1.125rem;
-  color: var(--ink-muted);
+  font-size: 1.3rem;
+  line-height: 1.45;
+  color: var(--ink);
 }
 
 .section {
   padding: 3.5rem 0;
-}
-
-.section-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  margin-bottom: 1.75rem;
-}
-
-.section-head h2 {
-  margin-top: 0.4rem;
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-}
-
-.link-arrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.link-arrow svg {
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.link-arrow:hover svg {
-  transform: translateX(3px);
 }
 
 /* buttons */
@@ -227,51 +169,30 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.6rem 1.15rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
+  min-height: 46px;
+  padding: 0.6rem 1.2rem;
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.05rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
-.btn:active {
-  transform: scale(0.98);
+.btn:hover {
+  background: var(--ink);
+  color: var(--bg);
 }
 
 .btn-primary {
-  background: var(--gold);
-  color: #fff;
-}
-
-[data-theme="dark"] .btn-primary {
-  color: #1a1206;
+  border-color: var(--sodium);
+  background: var(--sodium);
+  color: #141518;
 }
 
 .btn-primary:hover {
-  background: color-mix(in srgb, var(--gold) 86%, black);
-  color: #fff;
-}
-
-[data-theme="dark"] .btn-primary:hover {
-  background: color-mix(in srgb, var(--gold) 86%, white);
-  color: #1a1206;
-}
-
-.btn-ghost {
-  border-color: var(--border-strong);
-  background: transparent;
-  color: var(--ink);
-}
-
-.btn-ghost:hover {
-  border-color: var(--blue);
-  color: var(--blue);
+  border-color: var(--ink);
 }
 
 .btn-row {
@@ -284,8 +205,8 @@ button {
 
 .prose {
   max-width: var(--prose);
-  font-size: 1.0625rem;
-  color: var(--ink-muted);
+  font-size: 1.2rem;
+  color: var(--ink);
 }
 
 .prose > * + * {
@@ -294,8 +215,7 @@ button {
 
 .prose h2 {
   margin-top: 2em;
-  font-size: 1.5rem;
-  color: var(--ink);
+  font-size: 1.8rem;
 }
 
 .prose strong {
@@ -310,10 +230,6 @@ button {
   margin-top: 0.4em;
 }
 
-.prose img {
-  border-radius: var(--radius-sm);
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -324,33 +240,8 @@ button {
   }
 }
 
-/* --- editorial furniture (no cards) ---------------------------------------- */
-
-.section-head-x {
-  margin-bottom: 2rem;
-}
-
-.section-head-x__top {
-  display: flex;
-  align-items: baseline;
-  gap: 0.9rem;
-  margin-bottom: 0.7rem;
-}
-
-.section-index {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.05rem;
-  color: var(--blue);
-  font-variant-numeric: oldstyle-nums;
-}
-
-.section-aside {
-  margin-left: auto;
-}
-
 .section-title {
-  margin-top: 1rem;
-  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
-  max-width: 24ch;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 400;
+  line-height: 0.98;
 }

@@ -19,7 +19,6 @@ export default function PeoplePage() {
   return (
     <>
       <PageHead
-        kicker="The chapter"
         title="People"
         lede={
           <>

@@ -12,33 +12,24 @@
   }
 }
 
-.pyRule {
-  grid-column: 1 / -1;
-}
-
 .pyHead h2 {
-  margin-top: 0.4rem;
-  font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight: 400;
 }
 
 .pyIntro {
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
-  line-height: 1.6;
-  color: var(--ink-muted);
+  font-size: 1.25rem;
 }
 
 .pyEmpty {
   margin-top: 1rem;
-  font-style: italic;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
 }
 
 .sessions {
   margin: 1.25rem 0 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--border);
 }
 
 .session {
@@ -46,13 +37,12 @@
   grid-template-columns: 7rem minmax(0, 1fr);
   gap: 0 1rem;
   padding: 0.9rem 0;
-  border-bottom: 1px solid var(--border);
 }
 
 .sessionNum {
   font-family: var(--font-heading);
   font-size: 0.85rem;
-  color: var(--gold);
+  color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
 

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: about.title, description: about.descr
 export default function AboutPage() {
   return (
     <>
-      <PageHead kicker="The chapter" title="About METU SIAM" />
+      <PageHead title="About METU SIAM" />
       <div className="container prose" style={{ paddingBottom: "2rem" }}>
         <Markdown source={about.body} />
       </div>

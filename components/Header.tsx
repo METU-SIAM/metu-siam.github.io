@@ -17,15 +17,8 @@ const NAV = [
 export function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => setOpen(false), [path]);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -36,15 +29,12 @@ export function Header() {
   const active = (href: string) => path === href || path.startsWith(href);
 
   return (
-    <header className={`${styles.header} ${scrolled ? styles.scrolled : ""} ${open ? styles.open : ""}`}>
+    <header className={`${styles.header} ${open ? styles.open : ""}`}>
       <div className={`container ${styles.inner}`}>
         <Link href="/" className={styles.brand} aria-label="METU SIAM home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/images/metu-siam-logo.svg" alt="" width={34} height={39} />
-          <span className={styles.brandText}>
-            <span className={styles.brandTitle}>METU SIAM</span>
-            <span className={styles.brandSub}>Student Chapter</span>
-          </span>
+          <span className={styles.brandTitle}>METU SIAM</span>
         </Link>
 
         <nav id="site-nav" className={styles.nav} aria-label="Primary">

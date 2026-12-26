@@ -13,7 +13,6 @@ export default function ContactPage() {
   return (
     <>
       <PageHead
-        kicker="The chapter"
         title="Contact"
         lede="Officers read mail at the chapter address. Seminars are held at IAM unless a listing says otherwise."
       />

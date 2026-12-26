@@ -22,28 +22,26 @@
 }
 
 .field label {
-  font-family: var(--font-heading);
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 1.05rem;
+  font-weight: 600;
   color: var(--ink);
 }
 
 .field label span {
-  color: var(--gold);
+  color: var(--ink-muted);
 }
 
 .field input,
 .field textarea {
   width: 100%;
   min-height: 46px;
-  padding: 0.6rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--border-strong);
+  padding: 0.6rem 0.7rem;
+  border: 2px solid var(--border-strong);
   border-radius: 0;
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 1rem;
+  font-size: 1.125rem;
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
@@ -53,9 +51,8 @@
 
 .field input:focus,
 .field textarea:focus {
-  outline: none;
-  border-color: var(--blue);
-  box-shadow: 0 1px 0 0 var(--blue);
+  outline: 3px solid var(--sodium);
+  outline-offset: 0;
 }
 
 .actions {

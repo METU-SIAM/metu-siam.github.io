@@ -1,93 +1,11 @@
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 3rem; margin: 0; padding: 0; list-style: none; }
+.step { display: flex; flex-direction: column; }
+.stepTitle { font-size: 1.6rem; }
+.stepBody { flex: 1; margin-top: 0.7rem; }
+.stepLinks { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin-top: 1rem; overflow-wrap: anywhere; }
+@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } }
 
-@media (max-width: 860px) {
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.step {
-  display: flex;
-  flex-direction: column;
-}
-
-.stepNum {
-  margin-top: 1.25rem;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 2.6rem;
-  line-height: 1;
-  color: var(--blue);
-  font-variant-numeric: oldstyle-nums;
-}
-
-.stepTitle {
-  margin-top: 0.9rem;
-  font-size: 1.2rem;
-}
-
-.stepBody {
-  margin-top: 0.6rem;
-  color: var(--ink-muted);
-  flex: 1;
-}
-
-.stepLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin-top: 1.1rem;
-}
-
-.stepLinks a {
-  overflow-wrap: anywhere;
-}
-
-.people {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border);
-}
-
-.person {
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.personName {
-  font-size: 1.08rem;
-  font-weight: 600;
-}
-
-.personName a {
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.personName a:hover {
-  color: var(--blue);
-  text-decoration: underline;
-}
-
-.personRole {
-  margin-top: 0.15rem;
-  font-size: 0.92rem;
-  color: var(--gold);
-}
-
-.personAffil {
-  margin-top: 0.1rem;
-  font-size: 0.92rem;
-  color: var(--ink-muted);
-}
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.6rem 2.5rem; margin: 0; padding: 0; list-style: none; }
+.personName { font-size: 1.35rem; }
+.personRole { margin-top: 0.2rem; }
+.personAffil { font-size: 1rem; line-height: 1.4; color: var(--ink-muted); }

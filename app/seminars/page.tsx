@@ -12,7 +12,6 @@ export default function SeminarsPage() {
   return (
     <>
       <PageHead
-        kicker="Seminar series"
         title="Seminars"
         lede="Talks in applied mathematics, computation, and neighbouring fields, usually in the Hayri Körezlioğlu Seminar Room at the Institute of Applied Mathematics. Subscribe to the chapter calendar, or browse the archive below."
       >

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/Blocks";
-import { Icon } from "@/components/Icon";
 import { Reveal } from "@/components/Reveal";
 import { resources } from "@/lib/content";
 import styles from "./resources.module.css";
@@ -15,7 +14,6 @@ export default function ResourcesPage() {
   return (
     <>
       <PageHead
-        kicker="A short shelf"
         title="Resources"
         lede="Places the chapter actually uses: SIAM itself, the institute, campus registration, and the pages on this site."
       />
@@ -29,7 +27,7 @@ export default function ResourcesPage() {
                 const inner = (
                   <>
                     <span className={styles.label}>
-                      {it.label} <Icon name={external ? "external" : "arrow"} size={14} />
+                      {it.label}
                     </span>
                     {it.note ? <span className={styles.note}>{it.note}</span> : null}
                   </>
